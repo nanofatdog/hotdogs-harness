@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# unknow-harness launcher
+ROOT="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m unknow_harness "$@"

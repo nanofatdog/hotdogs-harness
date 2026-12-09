@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>unknow-harness</title>
+<link rel="icon" type="image/png" href="https://cdn-avatars.huggingface.co/v1/production/uploads/6558c0d8c11dee7f7e23629e/UQlxlWlRRaBhFQoEWikFi.png">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div id="sb-handle" data-i18n-title="drag_resize" title="ลากเพื่อปรับความกว้าง · ดับเบิลคลิก = ค่าเริ่มต้น"></div>
+    <div class="brand"><span class="dot">●</span> unknow-harness</div>
+    <button id="btn-new">+ New chat</button>
+    <div class="tabs">
+      <button data-tab="chats" class="active">Chats</button>
+      <button data-tab="files">Files</button>
+      <button data-tab="agents">Agents</button>
+    </div>
+    <div id="tab-chats" class="tab-body">
+      <div class="ws-head">
+        <span>📁 Workspaces</span>
+        <button id="btn-ws-new" data-i18n-title="ws_register" title="ลงทะเบียนโฟลเดอร์เป็น workspace">＋</button>
+      </div>
+      <div id="ws-list"></div>
+      <div id="session-list"></div>
+    </div>
+    <div id="tab-files" class="tab-body hidden">
+      <div id="files-root" class="files-root muted"></div>
+      <div id="opened-wrap" class="hidden">
+        <div class="opened-label" data-i18n="opened_label">เปิดแล้ว — กด ✕ เพื่อปิด</div>
+        <div id="opened-files"></div>
+      </div>
+      <div id="file-tree"></div>
+    </div>
+    <div id="tab-agents" class="tab-body hidden">
+      <div id="agent-tree"></div>
+    </div>
+    <div class="side-actions">
+      <button id="btn-skills">Skills</button>
+      <button id="btn-memory">Memory</button>
+      <button id="btn-settings">Settings</button>
+    </div>
+    <div id="state-box" class="muted"></div>
+  </aside>
+  <main>
+    <header id="topbar">
+      <span id="cur-session" class="muted">no session</span>
+      <button id="sub-trigger" class="hidden" data-i18n-title="sub_trigger_title" title="sub-agent ของเซสชันนี้">🤖 <b id="sub-count">0</b></button>
+      <div id="sub-catalog" class="hidden"></div>
+      <button id="btn-copy-sid" data-i18n-title="copy_sid_now" title="คัดลอก session ID ปัจจุบัน">📋</button>
+      <span id="model-badge" class="muted"></span>
+      <span id="plan-badge" class="badge hidden" title="plan mode active">PLAN</span>
+      <select id="policy-sel" data-i18n-title="policy_title" title="approval policy (dsh): auto = ไม่ถาม, ask = ขออนุมัติทุกการกระทำที่แก้ไข, never = ปฏิเสธ">
+        <option value="auto">auto</option>
+        <option value="ask">ask 🔐</option>
+        <option value="never">never 🚫</option>
+      </select>
+      <span id="status" class="status idle">idle</span>
+      <button id="btn-rightbar" data-i18n-title="rightbar_title" title="แผงข้างขวา (dsh-style): Todos · Files · Context · Session">◨</button>
+    </header>
+    <div id="messages"></div>
+    <div id="modal" class="hidden">
+      <div class="modal-box">
+        <h3 id="modal-title"></h3>
+        <pre id="modal-body"></pre>
+        <div id="modal-memory-wrap" class="hidden">
+          <div class="mem-store">
+            <label for="modal-memory">🧠 Memory — agent notes <span id="mem-count-m" class="mem-count"></span></label>
+            <textarea id="modal-memory" spellcheck="false"></textarea>
+          </div>
+          <div class="mem-store">
+            <label for="modal-user">👤 User profile <span id="mem-count-u" class="mem-count"></span></label>
+            <textarea id="modal-user" spellcheck="false"></textarea>
+          </div>
+        </div>
+        <button id="modal-save" class="hidden">Save memory</button>
+        <button id="modal-close">Close</button>
+      </div>
+    </div>
+    <div id="modal-settings" class="hidden">
+      <div class="modal-box settings-modal">
+        <div class="settings-head">
+          <h3>Settings</h3>
+          <button id="set-close" class="icon-close" data-i18n-title="close" title="ปิด">✕</button>
+        </div>
+        <div class="settings-body">
+          <nav class="settings-rail" id="settings-rail">
+            <button class="rail-item active" data-sec="general">⚙️ Provider</button>
+            <button class="rail-item" data-sec="agent">🤖 Agent</button>
+            <button class="rail-item" data-sec="models">📦 Models</button>
+            <button class="rail-item" data-sec="advanced">🛡️ Advanced</button>
+            <button class="rail-item" data-sec="subagents">🧩 Sub-agents</button>
+          </nav>
+          <div class="settings-panes">
+            <div class="settings-pane" data-pane="general">
+              <div class="form-grid">
+                <label>base_url<input id="set-base" type="text"></label>
+                <label>model<input id="set-model" type="text"></label>
+                <label><span data-i18n="set_key_label">api_key (เว้นว่าง = เก็บของเดิม)</span><input id="set-key" type="password"></label>
+              </div>
+              <p class="field-hint muted" data-i18n="models_tip">Tip: เพิ่ม/ลบ/ค้นหาโมเดลได้จากแถบ 📦 Models</p>
+            </div>
+            <div class="settings-pane hidden" data-pane="agent">
+              <div class="form-grid">
+                <label>temperature<input id="set-temp" type="number" step="0.1" min="0" max="2"></label>
+                <label>mode<select id="set-mode">
+                  <option value="standard">standard</option>
+                  <option value="minimal">minimal</option>
+                  <option value="creative">creative</option>
+                </select></label>
+                <label>think (reasoning effort)<select id="set-think">
+                  <option value="auto">auto</option>
+                  <option value="none" data-i18n="think_none_opt">none (ปิดการคิด)</option>
+                  <option value="minimal">minimal</option>
+                  <option value="low">low</option>
+                  <option value="medium">medium</option>
+                  <option value="high">high</option>
+                  <option value="xhigh">xhigh</option>
+                  <option value="max">max</option>
+                </select></label>
+                <label><span data-i18n="lang_label">ภาษา (language — strict, no mixing)</span><select id="set-lang">
+                  <option value="" data-i18n="lang_auto_opt">auto — ตามที่ผู้ใช้เขียน</option>
+                  <option value="English">English</option>
+                  <option value="Thai">ไทย (Thai)</option>
+                  <option value="Chinese">中文 (Chinese)</option>
+                </select></label>
+                <label>max_steps<input id="set-steps" type="number" min="1" max="500"></label>
+                <label>context window (0 = auto — read from provider /health)<input id="set-ctx" type="number" min="0" max="10000000" step="1024"></label>
+                <label>max tokens (0 = auto — dsh-style cap)<input id="set-maxtok" type="number" min="0" max="1000000" step="256"></label>
+                <label><span data-i18n="comp_trig_label">auto-compact trigger % (0 = auto)</span><input id="set-comp-trig" type="number" min="0" max="95" step="5" value="0"></label>
+              </div>
+              <p class="field-hint muted" data-i18n="comp_hint">0 = auto (dsh-style): ctx อ่านจาก provider /health (max_context) · max tokens auto = min(256,000, ctx÷4) — ctx ใช้ประเมินบริบท + trigger auto-compaction (0.75 ถ้า ctx&lt;512K / 0.50 ถ้า ≥512K) · override รายโมเดลที่แถบ 📦 Models · ภาษาที่เลือกจะบังคับใช้เข้มงวด (ห้ามปนภาษาอื่น ยกเว้น code/paths/commands ใน code span)</p>
+            </div>
+            <div class="settings-pane hidden" data-pane="models">
+              <div class="dsh-card">
+                <div class="dsh-card-head"><b>LLM Provider</b><span id="mp-base" class="dsh-card-sub"></span><button id="mp-keycheck" class="keycheck-btn" data-i18n="provider_check">check key</button><span id="mp-key-status" class="key-status"></span></div>
+                <div id="mp-provider" class="dsh-card-body">loading…</div>
+              </div>
+              <div class="dsh-card">
+                <div class="dsh-card-head"><b>Models</b><span id="mp-caps" class="dsh-card-sub"></span></div>
+                <div id="model-registry" class="model-registry"><span class="muted">loading…</span></div>
+              </div>
+              <div class="dsh-card">
+                <div class="dsh-card-head"><b>Add model</b><span class="dsh-card-sub" data-i18n="addmodel_sub">ค้นจาก provider URL (dsh-style)</span></div>
+                <div class="discover-row">
+                  <input id="disc-url" type="text" data-i18n-ph="disc_url_ph" placeholder="provider URL เช่น http://localhost:8080/v1">
+                  <input id="disc-key" type="password" data-i18n-ph="disc_key_ph" placeholder="api key (เว้นว่าง = ของเดิม)">
+                  <button id="disc-btn" data-i18n="discover">🔍 ค้นหา</button>
+                </div>
+                <div id="disc-results" class="disc-results"></div>
+              </div>
+            </div>
+            <div class="settings-pane hidden" data-pane="advanced">
+              <div class="form-grid">
+                <label>approval policy<select id="set-appr">
+                  <option value="auto" data-i18n="appr_auto_opt">auto (อนุญาตอัตโนมัติ)</option>
+                  <option value="ask" data-i18n="appr_ask_opt">ask (ถามก่อนเสมอ)</option>
+                  <option value="never" data-i18n="appr_never_opt">never (ปฏิเสธการแก้ไข)</option>
+                </select></label>
+                <label><span data-i18n="appr_timeout_label">approval timeout (วินาที)</span><input id="set-appr-timeout" type="number" min="5" max="3600"></label>
+                <label>compaction max_events<input id="set-comp-events" type="number" min="10" max="100000"></label>
+                <label>compaction keep_user_turns<input id="set-comp-turns" type="number" min="1" max="100"></label>
+                <label><input id="set-serve-home" type="checkbox"> <span data-i18n="serve_home_label">เปิดไฟล์จาก home (~)</span></label>
+              </div>
+              <p class="field-hint muted" data-i18n="comp_hint2">Auto-compact เมื่อ event ในเซสชันเกิน max_events — สรุปท่อนเก่าและเก็บ user turns ล่าสุด keep_user_turns ไว้</p>
+            </div>
+            <div class="settings-pane hidden" data-pane="subagents">
+              <div class="form-grid">
+                <label><span data-i18n="sub_par_label">จำนวน sub agent ที่รันพร้อมกัน (max parallel)</span><input id="set-sub-par" type="number" min="1" max="16" value="4"></label>
+                <label><span data-i18n="sub_depth_label">ความลึกการส่งงานย่อย (max depth)</span><input id="set-sub-depth" type="number" min="1" max="4" value="2"></label>
+              </div>
+              <label class="submodels-head"><span data-i18n="sub_models_label">model ที่ sub agent ใช้ได้</span></label>
+              <div id="set-sub-models" class="submodels"></div>
+              <label class="submodels-head"><span data-i18n="sub_defmodel_label">default model for subagents</span></label>
+              <input id="set-sub-defmodel" type="text" data-i18n-ph="sub_defmodel_ph" placeholder="blank = subagents inherit the main model">
+              <p class="field-hint muted" data-i18n="sub_models_hint">ไม่เลือกไว้ = sub agent ใช้ model หลักเสมอ — agent เลือก model จากรายการต่อ child ได้ผ่าน spawn_subagent / delegate_task</p>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="set-save">Save</button>
+          <button id="set-close2">Close</button>
+        </div>
+        <div id="set-msg" class="muted"></div>
+      </div>
+    </div>
+    <div id="composer-wrap">
+      <div id="hero-head">
+        <img class="hero-logo" src="https://cdn-avatars.huggingface.co/v1/production/uploads/6558c0d8c11dee7f7e23629e/UQlxlWlRRaBhFQoEWikFi.png" alt="unknow-harness">
+        <h1>unknow-harness</h1>
+        <p data-i18n-html="hero_hint">พิมพ์ข้อความเพื่อเริ่มคุย · <code>/</code> คำสั่ง · <code>@</code> เรียกไฟล์ · ลากไฟล์มาวางได้เลย</p>
+      </div>
+      <div id="composer-stack">
+        <div class="composer-acc">
+          <select id="ws-sel" class="pill-sel" data-i18n-title="ws_sel_title" title="Workspace สำหรับ new chat — เลือกแล้ว chat ใหม่จะสร้างในโฟลเดอร์นี้ (รายการ session ก็กรองตามด้วย)"></select>
+          <button id="ws-add" class="pill-btn" data-i18n-title="ws_add_title" title="เพิ่ม/ลงทะเบียนโฟลเดอร์เป็น workspace — แล้วเลือกใช้ใน chat ใหม่">＋</button>
+          <select id="model-sel" class="pill-sel" data-i18n-title="model_sel_title" title="โมเดล LLM (ดึงจากรายการของเซิร์ฟเวอร์ — เปลี่ยนได้ทันที)"></select>
+          <select id="think-sel" class="pill-sel" data-i18n-title="think_sel_title" title="ระดับการคิดของโมเดล (reasoning effort) — none = ปิดการคิด">
+            <option value="auto" data-i18n="think_opt_auto">คิด: auto</option>
+            <option value="none" data-i18n="think_opt_none">คิด: none (ปิด)</option>
+            <option value="minimal" data-i18n="think_opt_minimal">คิด: minimal</option>
+            <option value="low" data-i18n="think_opt_low">คิด: low</option>
+            <option value="medium" data-i18n="think_opt_medium">คิด: medium</option>
+            <option value="high" data-i18n="think_opt_high">คิด: high</option>
+            <option value="xhigh" data-i18n="think_opt_xhigh">คิด: xhigh</option>
+            <option value="max" data-i18n="think_opt_max">คิด: max</option>
+          </select>
+        </div>
+        <div id="command-box" class="hidden"></div>
+        <div id="mention-box" class="hidden"></div>
+        <div id="attach-row" class="hidden"></div>
+        <footer id="composer">
+          <button id="btn-attach" data-i18n-title="attach_title" title="แนบไฟล์ (หรือลากไฟล์มาวาง)">📎</button>
+          <input id="file-input" type="file" multiple class="hidden">
+          <textarea id="input" rows="1"
+            data-i18n-ph="composer_ph" placeholder="พิมพ์ข้อความ... (Enter ส่ง · / คำสั่ง · @ ไฟล์)"></textarea>
+          <button id="btn-send">Send</button>
+          <button id="btn-stop" class="hidden">Stop</button>
+        </footer>
+      </div>
+    </div>
+  </main>
+  <aside id="rightbar" class="hidden">
+    <div id="rb-handle" data-i18n-title="drag_resize" title="ลากเพื่อปรับความกว้าง · ดับเบิลคลิก = ค่าเริ่มต้น"></div>
+    <div class="rb-tabs">
+      <button data-rb="todos" class="active" data-i18n-title="rb_todos_title" title="Todos ของเซสชันนี้">📋</button>
+      <button data-rb="files" data-i18n-title="rb_files_title" title="ไฟล์เซสชัน: workspace · uploads · outputs">📁</button>
+      <button data-rb="preview" data-i18n-title="rb_preview_title" title="เปิดไฟล์/รูปในแผงนี้ (ไม่ pop-up — dsh documentpreview)">👁</button>
+      <button data-rb="context" data-i18n-title="rb_context_title" title="ขนาดบริบทโดยประมาณ (ctx จริงจาก provider)">📊</button>
+      <button data-rb="session" data-i18n-title="rb_session_title" title="ข้อมูลเซสชัน · approvals · compaction">ℹ️</button>
+      <span class="rb-spacer"></span>
+      <button id="rb-full" data-i18n-title="fullscreen_title" title="เต็มจอ (dsh Fullscreen)">⛶</button>
+      <button id="rb-close" data-i18n-title="close_panel_title" title="ปิดแผง">✕</button>
+    </div>
+    <div class="rb-pane" data-rbpane="todos" id="rb-todos"><div class="rb-empty">—</div></div>
+    <div class="rb-pane hidden" data-rbpane="files" id="rb-files"></div>
+    <div class="rb-pane hidden" data-rbpane="preview" id="rb-preview"><div class="rb-empty">—</div></div>
+    <div class="rb-pane hidden" data-rbpane="context" id="rb-context"></div>
+    <div class="rb-pane hidden" data-rbpane="session" id="rb-session"></div>
+  </aside>
+</div>
+<div id="drop-overlay" class="hidden">
+  <div class="drop-box">
+    <div class="drop-icon">📂</div>
+    <div class="drop-title" data-i18n="drop_title">วางไฟล์ที่นี่เพื่อแนบข้อความ</div>
+    <div class="drop-desc" data-i18n="drop_desc">รองรับหลายไฟล์ · สูงสุด 20 MB/ไฟล์</div>
+  </div>
+</div>
+<script src="/static/i18n.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

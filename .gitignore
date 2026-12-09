@@ -1,0 +1,25 @@
+# --- runtime state: never commit ---
+# real provider URL/keys live in config.toml (start from config.example.toml)
+config.toml
+# conversation logs (may contain personal context)
+sessions/
+# registered workspace paths (personal)
+workspaces.json
+# background-job logs
+processes/
+# downloaded artifacts
+downloads/
+# user uploads
+uploads/
+# runtime scratch
+uka/
+# profile state
+profiles/
+# agent-learned skills (runtime state; promote keepers into skills/)
+.agents/
+
+# --- misc ---
+*.log
+__pycache__/
+*.tmp
+.DS_Store

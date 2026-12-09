@@ -1,0 +1,64 @@
+# unknow-harness configuration — copy to config.toml and adjust.
+# Env overrides win: HH_BASE_URL / HH_API_KEY / HH_MODEL.
+# NEVER commit the real config.toml — it is gitignored.
+
+[provider]
+base_url = "http://localhost:8080/v1"   # any OpenAI-compatible server (llama.cpp, vLLM, LM Studio, ...)
+api_key = ""                            # your API key (local servers often accept any value)
+model = ""                              # the model id your server serves
+
+[agent]
+max_steps = 40
+temperature = 0.6
+mode = "standard"          # standard | minimal | creative
+think_level = "auto"       # auto | none | minimal | low | medium | high | xhigh | max
+context_window = 0         # 0 = auto-resolve from provider; drives compaction trigger + meter
+max_tokens = 0             # 0 = provider default
+workdir = ""               # "" = the directory hh was launched from
+language = ""              # e.g. "Thai"; "" = match the user
+instructions_max_chars = 12000
+ask_timeout = 1800         # ask_user_question wait (s); 0 = wait forever
+
+[subagents]
+max_parallel = 4
+max_depth = 2
+
+[skills]
+custom_dirs = []
+
+[approvals]
+policy = "auto"            # auto | ask | never
+timeout = 300
+
+[compaction]
+max_events = 120           # durable-event backstop trigger
+keep_user_turns = 6        # recent user turns kept verbatim
+threshold_percent = 0      # 0 = auto: 0.75 (<512K window) / 0.50 (>=512K)
+
+[web]
+host = "127.0.0.1"         # 0.0.0.0 to expose on the LAN
+port = 3090
+
+# Optional model registry (Settings UI manages these live):
+# [[models]]
+# id = "my-model"
+# name = "My Model"
+# base_url = "http://localhost:8080/v1"
+# api_key = ""
+# context_window = 0
+# max_tokens = 0
+
+[plugins]
+enabled = ["llm_openai", "files", "shell", "webtools", "skills", "memory", "delegate", "subagent", "agents_md", "todo", "commands", "modes", "webui", "askuser", "history", "workspaces"]
+
+[limits]
+max_tool_output = 20000
+max_history_units = 90
+
+[memory]
+budget_chars = 2000
+
+[webui]
+# serve files under the OS user home (~) via /api/file + /api/files (default: true).
+# Sensitive dirs are ALWAYS blocked: .ssh .gnupg .aws .kube .vault .docker .minikube .gem .subversion
+serve_home = true
