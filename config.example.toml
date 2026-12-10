@@ -1,5 +1,5 @@
 # hotdogs-harness configuration — copy to config.toml and adjust.
-# Env overrides win: HH_BASE_URL / HH_API_KEY / HH_MODEL.
+# Env overrides win: HDH_BASE_URL / HDH_API_KEY / HDH_MODEL (legacy HH_* still accepted).
 # NEVER commit the real config.toml — it is gitignored.
 
 [provider]
@@ -14,7 +14,7 @@ mode = "standard"          # standard | minimal | creative
 think_level = "auto"       # auto | none | minimal | low | medium | high | xhigh | max
 context_window = 0         # 0 = auto-resolve from provider; drives compaction trigger + meter
 max_tokens = 0             # 0 = provider default
-workdir = ""               # "" = the directory hh was launched from
+workdir = ""               # "" = the directory hd was launched from
 language = ""              # e.g. "Thai"; "" = match the user
 instructions_max_chars = 12000
 ask_timeout = 1800         # ask_user_question wait (s); 0 = wait forever

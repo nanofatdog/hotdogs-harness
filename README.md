@@ -1,7 +1,87 @@
 # hotdogs-harness (hd)
 
-Your own personal agent harness — Python, **stdlib-only** (no pip deps),
-**everything-is-a-plugin**.
+Your own personal agent harness — Python **stdlib-only** (zero pip
+dependencies), **everything-is-a-plugin**. Streaming chat, tools,
+sub-agents, skills, memory, approvals — CLI + web UI, on top of any
+OpenAI-compatible LLM server (llama.cpp, vLLM, LM Studio, Ollama,
+DeepSeek, OpenAI…).
+
+<p align="center">
+  <img src="docs/screenshots/01-hero.png" alt="hotdogs-harness — new chat hero" width="760">
+</p>
+
+## Highlights
+
+- **stdlib-only** — Python 3.11+ and nothing else. No pip, no node, no build step.
+- **everything-is-a-plugin** — in-tree plugins plus your own `<home>/plugins/*.py`.
+- **web UI** — streaming chat, model picker, per-model API keys with a
+  one-click **✓ check key** button, sub-agent cards, fail-closed approvals,
+  file preview, Todos + context meter, i18n (English / ไทย / 中文).
+- **sub-agents** — named children, live activity relay, capacity + depth
+  limits, per-child model overrides.
+- **skills & self-improvement** — markdown skills, ranked discovery, and an
+  agent that writes its own procedural memory (`skill_manage`).
+- **durable session log** — append-only JSONL as the single source of truth;
+  export, fork, rename, delete, search, summary compaction.
+- **multi-surface** — CLI REPL, one-shot `run`, headless, SDK (JSON-RPC), web.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/02-chat.png" alt="streaming chat" width="760">
+</p>
+<p align="center">
+  <img src="docs/screenshots/03-models.png" alt="Settings → Models: per-model API keys + check-key button" width="760">
+</p>
+<p align="center">
+  <img src="docs/screenshots/04-subagents.png" alt="Settings → Sub-agents" width="370">
+  <img src="docs/screenshots/05-provider.png" alt="Settings → Provider" width="370">
+</p>
+
+## Install
+
+**One-liner** — clones to `~/hotdogs-harness`, links `hd` into `~/.local/bin`
+(no sudo, no pip):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/nanofatdog/hotdogs-harness/main/.install.sh | bash
+```
+
+…or auto-start the web UI right after install:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/nanofatdog/hotdogs-harness/main/.install.sh | bash -s -- --web
+```
+
+**Manual:**
+
+```sh
+git clone https://github.com/nanofatdog/hotdogs-harness.git ~/hotdogs-harness
+cd ~/hotdogs-harness
+cp config.example.toml config.toml    # then edit [provider]
+./hd web
+```
+
+Requirements: **Python 3.11+** (for stdlib `tomllib`). That is the whole
+dependency list.
+
+## Quick start
+
+1. Point it at a model — edit `config.toml`:
+
+   ```toml
+   [provider]
+   base_url = "http://localhost:8080/v1"   # any OpenAI-compatible server
+   api_key  = "..."                        # local servers often accept anything
+   model    = "your-model-id"
+   ```
+
+   or via environment: `HDH_BASE_URL` / `HDH_API_KEY` / `HDH_MODEL`.
+2. `./hd web` → open http://127.0.0.1:3090 (port = `[web] port` in config).
+3. Try it: `./hd run -q "hello"` · `./hd` for the interactive REPL ·
+   `./hd doctor` for a health check.
+
+## Design notes
 
 Built as our own core. Concepts adopted from public agent-harness designs:
 
@@ -443,4 +523,11 @@ dsh model-row capacity fields ported (`contextWindow` + `maxTokens` per model):
 
 ## Credits & license
 
-All code in this repo is our own. MIT.
+All first-party code in this repo is ours — released under the
+**MIT License** (see [LICENSE](LICENSE)).
+
+Bundled third-party content: [`vendor/claude-bughunter/`](vendor/claude-bughunter/)
+— Claude BugHunter, (CC BY 4.0) © Sachin Sharma. Attribution and license
+terms are preserved in [`NOTICE-claude-bughunter.md`](NOTICE-claude-bughunter.md);
+the 85 bundled bug-hunt skills derive from it (descriptions shortened for the
+prompt catalog, originals kept in `description_full`; authorized-targets-only).
