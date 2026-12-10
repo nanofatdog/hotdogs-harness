@@ -1,4 +1,13 @@
 "use strict";
+// auth gate (dsh-style): a 401 means the login cookie is gone -> back to /login
+(function () {
+  const _f = window.fetch;
+  window.fetch = async function (...a) {
+    const r = await _f.apply(this, a);
+    if (r && r.status === 401) location.href = "/login";
+    return r;
+  };
+})();
 const $ = (s) => document.querySelector(s);
 const uiT = (k) => (window.UII18N ? window.UII18N.t(k) : k);
 let sid = null, es = null, lastSeq = -1, running = false, userScrolledUp = false,
@@ -1801,6 +1810,8 @@ async function openSettings(){
   $("#set-lang").value = s.language || "";
   $("#set-comp-trig").value = Math.round((s.compaction_threshold_percent || 0) * 100);
   $("#set-serve-home").checked = !!s.serve_home;
+  const wpw = $("#set-webpw");
+  if (wpw) { wpw.value = ""; wpw.placeholder = s.web_password_set ? "•••••••• (set)" : "(not set)"; }
   $("#set-steps").value = s.max_steps ?? "";
   $("#set-ctx").value = s.context_window ?? "";
   $("#set-maxtok").value = s.max_tokens ?? "";
@@ -1843,6 +1854,8 @@ async function saveSettings(){
     subagents_allowed_models: [...document.querySelectorAll("#set-sub-models .submodel-cb:checked")].map(c => c.value),
     subagents_default_model: ($("#set-sub-defmodel")?.value || "").trim(),
   };
+  const webpw = $("#set-webpw")?.value || "";
+  if (webpw) body.web_password = webpw;   // empty = leave unchanged
   const pw = $("#set-key").value;
   if (pw) {
     const kf = "api_" + "key";

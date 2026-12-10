@@ -41,17 +41,22 @@ DeepSeek, OpenAI…).
 ## Install
 
 **One-liner** — clones to `~/hotdogs-harness`, links `hd` into `~/.local/bin`
-(no sudo, no pip):
+(no sudo, no pip). The installer asks where the web UI should bind —
+local-only (default, safe) or LAN (`0.0.0.0`):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/nanofatdog/hotdogs-harness/main/.install.sh | bash
 ```
 
-…or auto-start the web UI right after install:
+…or pass the choice / auto-start the web UI right after install:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/nanofatdog/hotdogs-harness/main/.install.sh | bash -s -- --web
+curl -fsSL https://raw.githubusercontent.com/nanofatdog/hotdogs-harness/main/.install.sh | bash -s -- --lan    # bind 0.0.0.0 (LAN)
+curl -fsSL https://raw.githubusercontent.com/nanofatdog/hotdogs-harness/main/.install.sh | bash -s -- --local  # 127.0.0.1 only
+curl -fsSL https://raw.githubusercontent.com/nanofatdog/hotdogs-harness/main/.install.sh | bash -s -- --web    # + start the UI
 ```
+
+(`HDH_WEB_HOST=0.0.0.0` works as an environment alternative too.)
 
 **Manual:**
 
@@ -77,12 +82,24 @@ dependency list.
    ```
 
    or via environment: `HDH_BASE_URL` / `HDH_API_KEY` / `HDH_MODEL`.
-2. `./run.sh` (or `./hd web`) → open http://127.0.0.1:3090. The web UI binds
-   `0.0.0.0` by default, so anyone on your LAN can open
-   http://<your-ip>:3090 too (port = `[web] port`; set `host = "127.0.0.1"`
-   in config.toml for local-only).
+2. `./run.sh` (or `./hd web`) → open http://127.0.0.1:3090. To let anyone on
+   your LAN in, set `host = "0.0.0.0"` in config.toml `[web]` (the installer
+   can pick this for you with `--lan`), then open http://<your-ip>:3090.
 3. Try it: `./hd run -q "hello"` · `./hd` for the interactive REPL ·
    `./hd doctor` for a health check.
+
+### Optional: password-protect the web UI (dsh-style)
+
+Set a password in any of these places — empty = no login (default):
+
+- `config.toml` → `[web] password = "..."`
+- environment → `HDH_WEB_PASSWORD`
+- web UI → Settings → 🛡️ Advanced → "web UI password" (applies live, no restart)
+
+With a password set, opening the UI shows a login page; a successful login
+sets an httpOnly cookie (30 days). For a one-tap LAN login you can also use
+the dsh-style tokenized URL: `http://<ip>:3090/?token=<password>` — it
+exchanges the token for a cookie and redirects to the clean URL.
 
 ## Design notes
 

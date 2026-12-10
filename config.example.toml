@@ -36,8 +36,9 @@ keep_user_turns = 6        # recent user turns kept verbatim
 threshold_percent = 0      # 0 = auto: 0.75 (<512K window) / 0.50 (>=512K)
 
 [web]
-host = "0.0.0.0"           # LAN access out of the box — set 127.0.0.1 for local-only
+host = "127.0.0.1"         # local-only default — the installer can pick 0.0.0.0 (LAN) for you
 port = 3090
+# password = ""             # optional web UI password (or env HDH_WEB_PASSWORD) — empty = no login
 
 # Optional model registry (Settings UI manages these live):
 # [[models]]

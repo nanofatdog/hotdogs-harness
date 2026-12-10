@@ -43,13 +43,38 @@ else
 fi
 [ -f "$DEST/hd" ] || die "install incomplete: $DEST/hd missing"
 
-# 3) Config on first run
-if [ ! -f "$DEST/config.toml" ]; then
-  cp "$DEST/config.example.toml" "$DEST/config.toml"
-  say "created $DEST/config.toml from the example — edit [provider] (base_url / model / api_key)"
+# 3) Web host choice: --lan / --local flags, HDH_WEB_HOST env, or interactive
+HOST_CHOICE="${HDH_WEB_HOST:-}"
+for arg in "$@"; do
+  case "$arg" in
+    --lan)   HOST_CHOICE="0.0.0.0" ;;
+    --local) HOST_CHOICE="127.0.0.1" ;;
+  esac
+done
+if [ -z "$HOST_CHOICE" ]; then
+  if [ -c /dev/tty ]; then
+    printf '\033[1;33m[hd]\033[0m Bind web UI to LAN (0.0.0.0 — anyone on your network) or local-only (127.0.0.1)? [local/LAN] ' > /dev/tty
+    read -r ans < /dev/tty || ans=""
+    case "$ans" in
+      [Ll][Aa][Nn]*|0.0.0.0) HOST_CHOICE="0.0.0.0" ;;
+      *) HOST_CHOICE="127.0.0.1" ;;
+    esac
+  else
+    HOST_CHOICE="127.0.0.1"   # non-interactive (curl|bash): safe local-only default
+  fi
 fi
 
-# 4) Launcher on PATH (no sudo needed)
+# 4) Config on first run (+ apply the host choice)
+if [ ! -f "$DEST/config.toml" ]; then
+  cp "$DEST/config.example.toml" "$DEST/config.toml"
+  if [ "$HOST_CHOICE" = "0.0.0.0" ]; then
+    sed -i 's|^host = "127.0.0.1"|host = "0.0.0.0"|' "$DEST/config.toml"
+  fi
+  say "created $DEST/config.toml from the example — edit [provider] (base_url / model / api_key)"
+  say "web UI host: $HOST_CHOICE (change later in config.toml [web] host; add [web] password or set HDH_WEB_PASSWORD for a login)"
+fi
+
+# 5) Launcher on PATH (no sudo needed)
 mkdir -p "$BIN_DIR"
 ln -sf "$DEST/hd" "$BIN_DIR/hd"
 case ":$PATH:" in
@@ -57,7 +82,7 @@ case ":$PATH:" in
   *) say "note: $BIN_DIR is not on PATH — add it, or call $DEST/hd directly" ;;
 esac
 
-# 5) Done
+# 6) Done
 say "installed to $DEST (launcher: $BIN_DIR/hd)"
 cat <<EOF
 
@@ -71,7 +96,9 @@ cat <<EOF
 
 EOF
 
-if [ "${1:-}" = "--web" ]; then
-  say "starting web UI (--web)…"
-  cd "$DEST" && exec ./hd web
-fi
+for arg in "$@"; do
+  if [ "$arg" = "--web" ]; then
+    say "starting web UI (--web)…"
+    cd "$DEST" && exec ./run.sh
+  fi
+done

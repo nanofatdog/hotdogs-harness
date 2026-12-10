@@ -3,10 +3,13 @@
 A dsh-style 'web window' in our own minimal form: one server, one page,
 server-sent events for live agent output, JSON APIs for sessions/skills/memory.
 """
+import hmac
 import json
 import mimetypes
+import os
 import queue
 import re
+import secrets
 import threading
 import time
 import webbrowser
@@ -176,10 +179,13 @@ class WebUI:
         cfg = self.ctx.config
         host = host or cfg.get("web", "host", "127.0.0.1")
         port = int(port or cfg.get("web", "port", 3090))
-        httpd = ThreadingHTTPServer((host, port), _make_handler(self.ctx))
+        pw = str(cfg.get("web", "password", "") or os.environ.get("HDH_WEB_PASSWORD", "") or "")
+        httpd = ThreadingHTTPServer((host, port), _make_handler(self.ctx, pw))
         httpd.daemon_threads = True
         url = f"http://{host}:{port}"
         self.ctx.log(f"web UI: {url} (Ctrl+C to stop)")
+        if pw:
+            self.ctx.log("web UI password: ON (login required)")
         if open_browser:
             threading.Thread(target=_open_later, args=(url,), daemon=True).start()
         try:
@@ -202,12 +208,100 @@ def setup(ctx):
     ctx.register_service("webui", WebUI(ctx))
 
 
-def _make_handler(ctx):
+_LOGIN_HTML = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>hotdogs-harness — login</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+       background:#17171a;color:#e8e6e3;font:15px/1.5 system-ui,'Segoe UI',sans-serif}
+  .card{background:#232326;border:1px solid #333;border-radius:14px;padding:32px 28px;
+        width:min(360px,90vw);box-shadow:0 8px 30px rgba(0,0,0,.4)}
+  h1{font-size:18px;margin:0 0 6px;color:#e3b341}
+  p{margin:0 0 18px;color:#9b9891;font-size:13px}
+  input{width:100%;box-sizing:border-box;background:#1b1b1e;border:1px solid #3a3a3e;
+        border-radius:8px;color:#e8e6e3;padding:10px 12px;font-size:14px}
+  input:focus{outline:none;border-color:#e3b341}
+  button{margin-top:14px;width:100%;background:#e3b341;border:0;border-radius:8px;
+         color:#1a1a1c;font-weight:600;padding:10px;cursor:pointer;font-size:14px}
+  button:hover{filter:brightness(1.08)}
+  .err{color:#e5534b;font-size:13px;margin-top:10px;min-height:18px}
+</style></head>
+<body><form class="card" id="f">
+  <h1>🌭 hotdogs-harness</h1>
+  <p>This web UI is password-protected. Enter the password to continue.</p>
+  <input id="p" type="password" placeholder="Password" autocomplete="current-password" autofocus>
+  <button type="submit">Unlock</button>
+  <div class="err" id="e"></div>
+</form>
+<script>
+document.getElementById('f').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const e = document.getElementById('e');
+  e.textContent = '';
+  try {
+    const r = await fetch('/api/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({password: document.getElementById('p').value})
+    });
+    if (r.ok) { location.href = '/'; return; }
+    const d = await r.json().catch(() => ({}));
+    e.textContent = d.error || 'wrong password';
+  } catch (err) { e.textContent = String(err); }
+});
+</script></body></html>
+"""
+
+
+def _make_handler(ctx, web_password=""):
+    # -- web UI auth (dsh-style): password gate + cookie session + tokenized URL --
+    _pw = {"v": str(web_password or "")}   # mutable: Settings can change it live
+    _tokens = {}                            # cookie token -> expiry timestamp
+    _tok_lock = threading.Lock()
+    _COOKIE = "hd_auth"
+    _MAX_AGE = 30 * 86400                   # cookie lifetime: 30 days
+
     class Handler(BaseHTTPRequestHandler):
         server_version = f"hotdogs-harness/{__version__}"
 
         def log_message(self, fmt, *args):
             pass  # quiet
+
+        # -- auth helpers ------------------------------------------------
+        def _cookie_token(self):
+            for part in (self.headers.get("Cookie") or "").split(";"):
+                k, _, v = part.strip().partition("=")
+                if k == _COOKIE:
+                    return v
+            return ""
+
+        def _auth_ok(self):
+            if not _pw["v"]:
+                return True
+            t = self._cookie_token()
+            if not t:
+                return False
+            with _tok_lock:
+                exp = _tokens.get(t)
+                if not exp or exp < time.time():
+                    _tokens.pop(t, None)
+                    return False
+                return True
+
+        def _set_auth_cookie(self):
+            tok = secrets.token_urlsafe(24)
+            with _tok_lock:
+                _tokens[tok] = time.time() + _MAX_AGE
+            return f"{_COOKIE}={tok}; Path=/; HttpOnly; SameSite=Lax; Max-Age={_MAX_AGE}"
+
+        def _redirect(self, loc, extra_headers=()):
+            self.send_response(302)
+            for k, v in extra_headers:
+                self.send_header(k, v)
+            self.send_header("Location", loc)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
 
         # -- helpers ------------------------------------------------------
         def _send(self, code, body=b"", ctype="application/json; charset=utf-8"):
@@ -571,6 +665,10 @@ def _make_handler(ctx):
             if body.get("approvals_policy") in ("auto", "ask", "never"):
                 p.set("approvals", "policy", body["approvals_policy"])
                 changed = True
+            if body.get("web_password") is not None:
+                p.set("web", "password", str(body["web_password"]))
+                _pw["v"] = str(body["web_password"])   # live: the gate applies immediately
+                changed = True
             for key, section, field, lo, hi in (
                 ("approvals_timeout", "approvals", "timeout", 5, 3600),
                 ("compaction_max_events", "compaction", "max_events", 10, 100000),
@@ -673,6 +771,21 @@ def _make_handler(ctx):
             u = urlparse(self.path)
             path = u.path
             query = parse_qs(u.query)
+            # -- auth gate (dsh-style: tokenized URL login + cookie session) --
+            if _pw["v"]:
+                tk = (query.get("token") or [""])[0]
+                if tk and hmac.compare_digest(tk.encode(), _pw["v"].encode()):
+                    return self._redirect(path if path != "/login" else "/",
+                                          [("Set-Cookie", self._set_auth_cookie())])
+                if path == "/login":
+                    if self._auth_ok():
+                        return self._redirect("/")
+                    return self._send(200, _LOGIN_HTML.encode("utf-8"),
+                                      "text/html; charset=utf-8")
+                if not self._auth_ok():
+                    if path.startswith("/api/"):
+                        return self._json({"error": "auth required"}, 401)
+                    return self._redirect("/login")
             if path in ("/", "/index.html"):
                 return self._static("index.html")
             if path.startswith("/static/"):
@@ -782,6 +895,7 @@ def _make_handler(ctx):
                     "compaction_trigger_pct": (float(p.get("compaction", "threshold_percent", 0) or 0)
                         or (0.50 if int(p.get("agent", "context_window", 0) or 0) >= 512000 else 0.75)),
                     "serve_home": 1 if _serve_home(ctx) else 0,
+                    "web_password_set": bool(_pw["v"]),
                     "language": p.get("agent", "language", "") or "",
                     "subagents_max_parallel": p.get("subagents", "max_parallel", 4),
                     "subagents_max_depth": p.get("subagents", "max_depth", 2),
@@ -958,6 +1072,36 @@ def _make_handler(ctx):
                 body = self._body()
             except ValueError as e:
                 return self._json({"error": str(e)}, 400)
+            # -- auth endpoints + gate ------------------------------------
+            if path == "/api/login":
+                if not _pw["v"]:
+                    return self._json({"ok": True, "auth": False})
+                given = str(body.get("password") or "")
+                if hmac.compare_digest(given.encode(), _pw["v"].encode()):
+                    out = json.dumps({"ok": True, "auth": True}).encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Set-Cookie", self._set_auth_cookie())
+                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                    self.send_header("Content-Length", str(len(out)))
+                    self.end_headers()
+                    self.wfile.write(out)
+                else:
+                    return self._json({"error": "wrong password"}, 401)
+                return
+            if path == "/api/logout":
+                with _tok_lock:
+                    _tokens.pop(self._cookie_token(), None)
+                out = json.dumps({"ok": True}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Set-Cookie",
+                                 f"{_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0")
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(out)))
+                self.end_headers()
+                self.wfile.write(out)
+                return
+            if _pw["v"] and not self._auth_ok():
+                return self._json({"error": "auth required"}, 401)
             if path == "/api/sessions":
                 cwd = str(body.get("cwd") or "").strip() or None
                 if cwd:
