@@ -180,7 +180,11 @@ class WebUI:
         host = host or cfg.get("web", "host", "127.0.0.1")
         port = int(port or cfg.get("web", "port", 3090))
         pw = str(cfg.get("web", "password", "") or os.environ.get("HDH_WEB_PASSWORD", "") or "")
-        httpd = ThreadingHTTPServer((host, port), _make_handler(self.ctx, pw))
+        try:
+            httpd = ThreadingHTTPServer((host, port), _make_handler(self.ctx, pw))
+        except OSError as e:
+            raise SystemExit(f"[hd] cannot bind {host}:{port} — {e} "
+                             f"(another instance running? pick another port)")
         httpd.daemon_threads = True
         url = f"http://{host}:{port}"
         self.ctx.log(f"web UI: {url} (Ctrl+C to stop)")
