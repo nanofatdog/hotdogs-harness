@@ -33,7 +33,7 @@ class LLM:
         the shared adapter — safe across parallel child threads."""
         """Yield ('chunk'|'reasoning', text) frames, ending with ('final', message).
 
-        reasoning_effort wire mapping (verified against llama.cpp .37:8080):
+        reasoning_effort wire mapping (verified against a llama.cpp server):
         'auto'/None -> parameter omitted (server default);
         'off'/'none' -> reasoning_effort="none" (explicitly disables thinking —
         omission does NOT disable think-by-default models);

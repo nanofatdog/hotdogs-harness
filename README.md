@@ -353,7 +353,7 @@ keep_user_turns = 6
   → sent as `reasoning_effort`; `auto` omits the parameter (server default —
   think-by-default models still show thinking), `none`/`off` sends
   `reasoning_effort="none"` (explicitly disables thinking). Verified wire
-  matrix on llama.cpp .37:8080: none/minimal → no reasoning, high/xhigh/max →
+  matrix on a llama.cpp server: none/minimal → no reasoning, high/xhigh/max →
   reasoning present. If the backend rejects a level (HTTP 400), the adapter
   drops it and retries — never errors out.
 - **Model picker**: topbar model dropdown lists models live from the provider
@@ -501,7 +501,7 @@ dsh model-row capacity fields ported (`contextWindow` + `maxTokens` per model):
 - **Resolution** (`Config.model_capacity()`): registry entry for the current model (id match,
   base_url must match when set) wins → else agent globals → else **dsh-style auto**:
   `auto_context_window(base_url)` fetches the provider's real context (llama.cpp
-  `GET {origin}/health` → `max_context`, no auth; cached 1h per base_url — .37/.71 report
+  `GET {origin}/health` → `max_context`, no auth; cached 1h per base_url — llama.cpp servers report
   262,144) and the auto output cap = `min(256_000, max(4096, ctx//4))` (dsh's
   DEFAULT_MAX_TOKENS = 256_000 for its 1M-context models, scaled to the real local ctx).
 - **Use**: max_tokens is sent in the chat-completions payload (verified accepted by

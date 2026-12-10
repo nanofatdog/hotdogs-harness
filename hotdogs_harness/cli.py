@@ -179,7 +179,7 @@ def cmd_run(args):
     if isinstance(query, list):          # headless positional args
         query = " ".join(query).strip()
     if not query:
-        print("ERROR: no query — hh run -q \"...\"", file=sys.stderr)
+        print("ERROR: no query — hd run -q \"...\"", file=sys.stderr)
         return 2
     from .agent import Agent
     session = ctx.store.create()
@@ -508,7 +508,7 @@ def main(argv=None):
     if cmd == "chat":
         if not sys.stdin.isatty():
             print("WARNING: stdin is not a TTY — type a message and press "
-                  "Enter, or use 'hh run -q'", file=sys.stderr)
+                  "Enter, or use 'hd run -q'", file=sys.stderr)
         return cmd_chat(args)
     if cmd == "headless":
         # query arrives as a positional list; cmd_run joins it
