@@ -1,4 +1,4 @@
-"""Config: config.toml + profiles + env overrides (HH_*). Stdlib only (tomllib).
+"""Config: config.toml + profiles + env overrides (HDH_*, legacy HH_*). Stdlib only (tomllib).
 
 Layering (dsh-style): built-in defaults < base config.toml < profile
 config.toml < env overrides. A profile is a named home under
@@ -55,9 +55,9 @@ def auto_context_window(base_url, timeout=4):
 
 DEFAULTS = {
     "provider": {
-        "base_url": "http://localhost:8080/v1",   # any OpenAI-compatible server; override in config.toml / HH_BASE_URL
-        "api_key": "",                            # set your key (config.toml / HH_API_KEY)
-        "model": "",                              # model id (config.toml / HH_MODEL)
+        "base_url": "http://localhost:8080/v1",   # any OpenAI-compatible server; override in config.toml / HDH_BASE_URL
+        "api_key": "",                            # set your key (config.toml / HDH_API_KEY)
+        "model": "",                              # model id (config.toml / HDH_MODEL)
     },
     "agent": {
         "max_steps": 40,
@@ -90,13 +90,13 @@ DEFAULTS = {
 }
 
 ENV_OVERRIDES = {
-    ("provider", "base_url"): "UKH_BASE_URL",
-    ("provider", "api_key"): "UKH_API_KEY",
-    ("provider", "model"): "UKH_MODEL",
-    ("web", "port"): "UKH_PORT",
-    ("agent", "workdir"): "UKH_WORKDIR",
+    ("provider", "base_url"): "HDH_BASE_URL",
+    ("provider", "api_key"): "HDH_API_KEY",
+    ("provider", "model"): "HDH_MODEL",
+    ("web", "port"): "HDH_PORT",
+    ("agent", "workdir"): "HDH_WORKDIR",
 }
-# legacy HH_* env names still work (UKH_* wins when both set)
+# legacy HH_* env names still work (HDH_* wins when both set)
 ENV_FALLBACKS = {v: "HH_" + v[4:] for v in ENV_OVERRIDES.values()}
 
 
@@ -165,7 +165,7 @@ class Config:
 
 
 def load_config(home=None, profile=None):
-    base_home = Path(home or os.environ.get("UKH_HOME") or os.environ.get("HH_HOME") or REPO_ROOT).expanduser().resolve()
+    base_home = Path(home or os.environ.get("HDH_HOME") or os.environ.get("HH_HOME") or REPO_ROOT).expanduser().resolve()
     home = (base_home / "profiles" / profile) if profile else base_home
     data = copy.deepcopy(DEFAULTS)
     # shared base layer

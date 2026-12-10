@@ -171,7 +171,7 @@ function md(text){
 function addMsg(role, html){
   const div = document.createElement("div");
   div.className = "msg " + role;
-  const who = role === "user" ? uiT("who_user") : role === "assistant" ? "unknow-harness" : "error";
+  const who = role === "user" ? uiT("who_user") : role === "assistant" ? "hotdogs-harness" : "error";
   div.innerHTML = "<div class='meta'>" + who + "</div><div class='body'>" + html + "</div>";
   $("#messages").appendChild(div);
   scrollBottom();
@@ -207,7 +207,7 @@ function ensureStream(){
   if (!streamBubble){
     const div = document.createElement("div");
     div.className = "msg assistant";
-    div.innerHTML = "<div class='meta'>unknow-harness</div><div class='body'></div>";
+    div.innerHTML = "<div class='meta'>hotdogs-harness</div><div class='body'></div>";
     $("#messages").appendChild(div);
     streamBubble = div;
   }
@@ -474,7 +474,7 @@ function showThinking(){
   const d = document.createElement("div");
   d.id = "thinking-ind";
   d.className = "msg assistant";
-  d.innerHTML = "<div class='meta'>unknow-harness</div>" +
+  d.innerHTML = "<div class='meta'>hotdogs-harness</div>" +
     "<div class='body'><span class='thinking-dots'>💭 " + uiT("thinking") + "</span></div>";
   $("#messages").appendChild(d);
   scrollBottom();
@@ -759,7 +759,7 @@ let wsFilter = null;   // workspace path filter for the session list (+ target c
 // workspace pill in the composer: choose which workspace new chats are created in
 function wsSetFilter(p){
   wsFilter = p || null;
-  try { localStorage.setItem("ukh-ws-active", wsFilter || ""); } catch (e) {}
+  try { localStorage.setItem("hdh-ws-active", wsFilter || ""); } catch (e) {}
   renderWorkspaces();
   loadSessions();
 }
@@ -777,7 +777,7 @@ async function loadWorkspaces(){
     for (const w of wsList) wsByPath[w.path] = w;
     if (wsFilter && !wsByPath[wsFilter]){
       wsFilter = null;   // filtered workspace gone
-      try { localStorage.setItem("ukh-ws-active", ""); } catch (e) {}
+      try { localStorage.setItem("hdh-ws-active", ""); } catch (e) {}
     }
     renderWorkspaces();
   } catch (e) {}
@@ -836,7 +836,7 @@ async function wsCreate(){
     body: JSON.stringify({path: p.trim()})});
   if (r.error){ alert(r.error); return; }
   wsFilter = r.workspace.path;   // Select the new workspace — new chats will be created there
-  try { localStorage.setItem("ukh-ws-active", wsFilter); } catch (e) {}
+  try { localStorage.setItem("hdh-ws-active", wsFilter); } catch (e) {}
   await loadWorkspaces();
   loadSessions();
 }
@@ -1891,20 +1891,20 @@ document.querySelectorAll("#settings-rail .rail-item").forEach(btn => {
 $("#disc-btn").onclick = discoverModels;
 
 // -- v0.7: right sidebar (dsh sidebar-right pattern) -------------------------
-let rbOpen = localStorage.getItem("ukh-rightbar") === "1";
-let rbTab = localStorage.getItem("ukh-rightbar-tab") || "todos";
+let rbOpen = localStorage.getItem("hdh-rightbar") === "1";
+let rbTab = localStorage.getItem("hdh-rightbar-tab") || "todos";
 let rbHistory = null;
 
 function setRightbar(open){
   rbOpen = open;
-  localStorage.setItem("ukh-rightbar", open ? "1" : "0");
+  localStorage.setItem("hdh-rightbar", open ? "1" : "0");
   $("#rightbar").classList.toggle("hidden", !open);
   $("#btn-rightbar").classList.toggle("active", open);
   if (open) loadRb(true);
 }
 function showRbTab(t){
   rbTab = t;
-  localStorage.setItem("ukh-rightbar-tab", t);
+  localStorage.setItem("hdh-rightbar-tab", t);
   document.querySelectorAll(".rb-tabs button[data-rb]").forEach(b =>
     b.classList.toggle("active", b.dataset.rb === t));
   document.querySelectorAll(".rb-pane").forEach(p =>
@@ -2105,9 +2105,9 @@ $("#rb-close").onclick = () => setRightbar(false);
 $("#rb-full").onclick = () => {
   const rb = $("#rightbar");
   rb.classList.toggle("fullscreen");
-  localStorage.setItem("ukh-rb-full", rb.classList.contains("fullscreen") ? "1" : "0");
+  localStorage.setItem("hdh-rb-full", rb.classList.contains("fullscreen") ? "1" : "0");
 };
-if (localStorage.getItem("ukh-rb-full") === "1") $("#rightbar").classList.add("fullscreen");
+if (localStorage.getItem("hdh-rb-full") === "1") $("#rightbar").classList.add("fullscreen");
 // -- column drag (dsh DragHandle port: pointer capture + rAF-throttled dx) ----
 function attachColDrag(handle, getStart, apply, persist){
   let origin = 0, startW = 0, raf = 0, latest = 0, active = false;
@@ -2147,24 +2147,24 @@ function attachColDrag(handle, getStart, apply, persist){
   };
   attachColDrag($("#rb-handle"), () => rb.offsetWidth,
     (startW, dx) => { rb.style.width = Math.round(Math.min(rbMax(), Math.max(300, startW - dx))) + "px"; },
-    (w) => { if (w >= 300) localStorage.setItem("ukh-rightbar-w", String(w)); });
+    (w) => { if (w >= 300) localStorage.setItem("hdh-rightbar-w", String(w)); });
   $("#rb-handle").addEventListener("dblclick", () => {
-    rb.style.width = "351px"; localStorage.setItem("ukh-rightbar-w", "351");
+    rb.style.width = "351px"; localStorage.setItem("hdh-rightbar-w", "351");
   });
   attachColDrag($("#sb-handle"), () => sb.offsetWidth,
     (startW, dx) => {
       const w = Math.round(Math.min(420, Math.max(240, startW + dx)));
       sb.style.width = w + "px"; sb.style.minWidth = w + "px";
     },
-    (w) => { if (w >= 240) localStorage.setItem("ukh-sidebar-w", String(w)); });
+    (w) => { if (w >= 240) localStorage.setItem("hdh-sidebar-w", String(w)); });
   $("#sb-handle").addEventListener("dblclick", () => {
     sb.style.width = "250px"; sb.style.minWidth = "250px";
-    localStorage.setItem("ukh-sidebar-w", "250");
+    localStorage.setItem("hdh-sidebar-w", "250");
   });
   // restore persisted widths (clamped to the current viewport)
-  const rw = parseInt(localStorage.getItem("ukh-rightbar-w") || "0", 10);
+  const rw = parseInt(localStorage.getItem("hdh-rightbar-w") || "0", 10);
   if (rw >= 300) rb.style.width = Math.min(rbMax(), rw) + "px";
-  const sw = parseInt(localStorage.getItem("ukh-sidebar-w") || "0", 10);
+  const sw = parseInt(localStorage.getItem("hdh-sidebar-w") || "0", 10);
   if (sw >= 240){ sb.style.width = sw + "px"; sb.style.minWidth = sw + "px"; }
 })();
 document.querySelectorAll(".rb-tabs button[data-rb]").forEach(b => {
@@ -2272,7 +2272,7 @@ $("#messages").addEventListener("click", (e) => {
     }
   } catch (e) {}
   await loadCommands();
-  try { wsFilter = localStorage.getItem("ukh-ws-active") || null; } catch (e) {}
+  try { wsFilter = localStorage.getItem("hdh-ws-active") || null; } catch (e) {}
   await loadWorkspaces();
   await loadSessions();
   const d = await api("/api/sessions");

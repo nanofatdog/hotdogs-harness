@@ -1,4 +1,4 @@
-/* unknow-harness UI i18n — EN / TH / ZH.
+/* hotdogs-harness UI i18n — EN / TH / ZH.
  * Language source: Settings → language ("" = auto → browser language).
  * Static DOM: data-i18n / data-i18n-html / data-i18n-title / data-i18n-ph attributes.
  * Dynamic JS: uiT(key) helper in app.js.

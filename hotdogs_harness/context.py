@@ -63,7 +63,7 @@ class Context:
     def load_plugin(self, name):
         if name in self.plugins:
             return self.plugins[name]
-        mod = importlib.import_module(f"unknow_harness.plugins.{name}")
+        mod = importlib.import_module(f"hotdogs_harness.plugins.{name}")
         setup = getattr(mod, "setup", None)
         if callable(setup):
             setup(self)
@@ -97,4 +97,4 @@ class Context:
 
     def log(self, msg):
         if not self._quiet:
-            print(f"[ukh] {msg}", file=sys.stderr)
+            print(f"[hd] {msg}", file=sys.stderr)

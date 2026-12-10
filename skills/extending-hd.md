@@ -1,12 +1,12 @@
 ---
-name: extending-ukh
-description: How to extend unknow-harness — write plugins, tools, skills, and config. Load this before modifying hh itself.
+name: extending-hd
+description: How to extend hotdogs-harness — write plugins, tools, skills, and config. Load this before modifying hh itself.
 ---
 
-# Extending unknow-harness
+# Extending hotdogs-harness
 
 ## Layout
-- `unknow_harness/` — the Python package (core + plugins + web UI)
+- `hotdogs_harness/` — the Python package (core + plugins + web UI)
 - `config.toml` — provider, agent, web, plugins, limits
 - `skills/` — markdown skills (frontmatter: name, description)
 - `memory/MEMORY.md` + `memory/USER.md` — persistent memory (agent notes / user profile), injected into every prompt; edited via the `memory` tool (atomic add/patch/remove ops, char budget)
@@ -23,11 +23,11 @@ A running hh is a `Context` that plugins mount onto:
 - `ctx.store` — session store (create/open/list, broadcast, cancel, offload)
 
 ## Write a plugin
-Create `unknow_harness/plugins/myplugin.py`, or an out-of-tree
+Create `hotdogs_harness/plugins/myplugin.py`, or an out-of-tree
 `<home>/plugins/myplugin.py` (loaded automatically):
 
 ```python
-from unknow_harness.tools import Tool
+from hotdogs_harness.tools import Tool
 
 def setup(ctx):
     def hello(ctx_, name="world", **kw):

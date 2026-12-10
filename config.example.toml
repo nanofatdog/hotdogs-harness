@@ -1,4 +1,4 @@
-# unknow-harness configuration — copy to config.toml and adjust.
+# hotdogs-harness configuration — copy to config.toml and adjust.
 # Env overrides win: HH_BASE_URL / HH_API_KEY / HH_MODEL.
 # NEVER commit the real config.toml — it is gitignored.
 

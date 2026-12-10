@@ -1,4 +1,4 @@
-# unknow-harness (ukh)
+# hotdogs-harness (hd)
 
 Your own personal agent harness — Python, **stdlib-only** (no pip deps),
 **everything-is-a-plugin**.
@@ -39,64 +39,64 @@ Built as our own core. Concepts adopted from public agent-harness designs:
 | Plan mode | soft guidance (dsh plan-mode): `/plan` adds a prompt section ("investigate and plan, no mutations") + PLAN badge; `exit_plan_mode` tool flips it back |
 | Compaction (`agent.py run_compaction`, v0.7.6) | **trigger**: weighted token estimate (history + system prompt; Thai/CJK ≈1 token/char, ASCII ≈1/4) **or REAL provider prompt_tokens** (captured via `stream_options.include_usage`) ≥ the ratio (0.75 when window <512K, else 0.50 — override `compaction.threshold_percent`, **configurable in Settings → Agent pane: "auto-compact trigger %" field** — 0 = auto ratio, manual 5–95 step 5, server-validated (0 or 0.05–0.95 else 400), persisted to config.toml, 📊 Context tab shows the effective trigger), or `compaction.max_events` durable events. **quality**: CHAINED summaries (prior summary folded into the new transcript — repeated compactions never lose facts), STRUCTURED output (GOAL/DECISIONS/FILES/CODE/RESULTS/OPEN TASKS/PREFERENCES, exact identifiers verbatim, conversation language), 1 retry + **deterministic fallback summary** (harvested paths/URLs/user turns, no LLM) + **600s anti-thrash cooldown** when the summarizer fails, **lean-tail pruning** (old tool results >1500 chars outside the newest 6 → stub in projection, log keeps all); last `keep_user_turns` user turns kept verbatim; log keeps everything (shadow projection only — nothing deleted). Manual `/compact` or API; 📊 sidebar shows estimate + real usage % + trigger + compaction status |
 | Export | `GET /api/sessions/<id>/export` — ndjson download of the durable log (audit trail) |
-| Skills (`skills/*.md`) | dsh-style ranked discovery (`.agents/skills` > `skills` > custom dirs > `~/skills`), kebab-case identity, `when_to_use`, `disable-model-invocation` / `user-invocable` policy; catalog in prompt, full text via `view_skill`; bundled: `extending-ukh`, `llm-wiki` (Karpathy interlinked-markdown KB — ingest/query/lint workflow), **+ 85 Claude-BugHunter skills** (CC BY 4.0 by Sachin Sharma — bug-hunt/red-team knowledge; descriptions shortened for catalog budget, originals in `description_full`; source in `vendor/claude-bughunter/`, rules in `NOTICE-claude-bughunter.md`; authorized-targets-only) |
+| Skills (`skills/*.md`) | dsh-style ranked discovery (`.agents/skills` > `skills` > custom dirs > `~/skills`), kebab-case identity, `when_to_use`, `disable-model-invocation` / `user-invocable` policy; catalog in prompt, full text via `view_skill`; bundled: `extending-hd`, `llm-wiki` (Karpathy interlinked-markdown KB — ingest/query/lint workflow), **+ 85 Claude-BugHunter skills** (CC BY 4.0 by Sachin Sharma — bug-hunt/red-team knowledge; descriptions shortened for catalog budget, originals in `description_full`; source in `vendor/claude-bughunter/`, rules in `NOTICE-claude-bughunter.md`; authorized-targets-only) |
 | Self-improvement loop (v0.7.6) | `skill_manage` tool — the agent writes its own procedural memory: create/patch/write_file/remove_file/delete skills into `<project>/.agents/skills/<name>/` (top rank — learned skills override bundled ones by name; bundled/vendor skills are never touched). Enforced: kebab-case name ≤64, description ≤60 chars ("Use when <trigger>. <behavior>."), unique-match patch, path-escape-safe supporting files. A **Learning & memory** prompt section teaches the loop: memory tool = durable FACTS (budgeted, declarative), skill_manage = durable PROCEDURES (save lessons after hard/iterative work or user corrections — imperative rule + why, patch don't duplicate), session_search = recall, never secrets in either store. Live-E2E proven: agent created a skill via the tool and self-verified it with view_skill |
 | Language control (v0.7.6) | Settings → 🌐 **ภาษา (language)**: auto (match user) / English / ไทย (Thai) / 中文 (Chinese). Strict **no-mixing** rule injected as a dedicated `## Language (strict)` prompt section: every sentence in the chosen language; technical identifiers (code/paths/commands/API names/error text) stay verbatim inside code spans only; answers in the chosen language even if the user writes otherwise. Server-side whitelist + normalization (ไทย/th/ไทย/eng/en/中文/zh/จีน → canonical; anything else → 400); persisted to config.toml; applies per-turn (mid-session switches take effect next turn). **UI i18n**: the whole web UI (~120 strings — hero, composer placeholder, tooltips, settings labels/options, right-bar tabs, status dots, toasts, prompts/confirms, empty states) switches language via `i18n.js` (en/th/zh dictionaries + `data-i18n*` attributes + `uiT()` for dynamic strings); UI language = the same setting (auto → browser language); language names stay in their own language; saving settings re-applies the UI instantly. Live-E2E: agent replies pure Thai/English/Chinese (no mixing) + UI chrome verified in all 3 languages + auto |
 | Memory (v0.7.3) | Two stores: `memory/MEMORY.md` (agent notes) + `memory/USER.md` (user profile) — BOTH injected into every prompt; ONE `memory` tool with atomic ops `[{action: add|patch|remove, content?, old_text?}]` per target — all-or-nothing batch; per-store char budget (`[memory] budget_chars`, default 2000; over-budget batch rejected with current content shown → agent removes/shortens stale entries instead of losing data); declarative-fact guidance baked into the tool description; old single-file `memory/memory.md` auto-migrated (original kept as `.bak`); UI: Memory modal = two textareas (🧠/👤) + live x/budget counters |
-| Web window (`ukh web`) | streaming chat (SSE), session sidebar with ✎/⑂/🗑 + **tabs (Chats/Files/Agents)** + **status dot per session (v0.7.2, dsh session-status): 🔵 running (pulse) / 🟡 waiting-for-question / ⚪ idle — 5s poll, `/api/sessions` carries `status`** + **copy session ID 📋 (v0.7.2: on every row + topbar button next to current session; clipboard API with execCommand fallback for plain-http LAN)** , per-tool rich result cards, markdown assistant messages with images, **file upload (📎 + drag & drop)**, **@file mention picker**, file browser + **preview in right-sidebar pane (no pop-up)**, subagent cards + tree panel, **model picker + think-level selector (topbar) + collapsible 🧠 "model thinking" card (live + replayable)**, Settings modal — dark gold theme, port 39090 |
-| CLI (`ukh`) | REPL, one-shot `run`/`headless`, `web`, `sdk`, `sessions`, `config`, `profiles`, `plugins`, `skills`, `status` |
+| Web window (`hd web`) | streaming chat (SSE), session sidebar with ✎/⑂/🗑 + **tabs (Chats/Files/Agents)** + **status dot per session (v0.7.2, dsh session-status): 🔵 running (pulse) / 🟡 waiting-for-question / ⚪ idle — 5s poll, `/api/sessions` carries `status`** + **copy session ID 📋 (v0.7.2: on every row + topbar button next to current session; clipboard API with execCommand fallback for plain-http LAN)** , per-tool rich result cards, markdown assistant messages with images, **file upload (📎 + drag & drop)**, **@file mention picker**, file browser + **preview in right-sidebar pane (no pop-up)**, subagent cards + tree panel, **model picker + think-level selector (topbar) + collapsible 🧠 "model thinking" card (live + replayable)**, Settings modal — dark gold theme, port 39090 |
+| CLI (`hd`) | REPL, one-shot `run`/`headless`, `web`, `sdk`, `sessions`, `config`, `profiles`, `plugins`, `skills`, `status` |
 | Named profiles | `--profile NAME` → overlay `<home>/profiles/NAME/config.toml` + isolated sessions/skills/memory (dsh-style) |
 | Operating modes | `--mode standard\|minimal\|creative` — tool filtering + temperature; live-switchable from Web Settings |
 | Session management | fork / rename / delete — CLI, Web UI buttons, and API; fork inherits cwd + durable history |
 | Subsession lineage (v0.7.5) | dsh SubagentHeaderLineage parity: session rows carry parent/sub_name/origin(fork\|subagent)/depth → child rows indented with "↳ ย่อยของ \<parent\>" or "⑑ fork จาก \<parent\>" (click → open parent), parents show 🌿N badge, session header shows lineage, Agents tab roots at the top ancestor and highlights "← ตัวคุณอยู่ตรงนี้". **v0.7.8: agent-spawned subsessions leave the sidebar (forks stay) — they live in the topbar 🤖 catalog; 🗑 delete cascades through the whole subagent tree** |
-| Workspace pill (v0.7.5) | 📁 selector in the composer accessories (next to model/think): pick which workspace new chats are created in — selection persists (localStorage `ukh-ws-active`, restored on boot, validated against the registry) and stays in sync both ways with sidebar row clicks (click row = filter list + set pill; pill "ทั้งหมด" = clear). ＋ button next to the pill registers a new folder as a workspace straight from the new-chat page (server mkdir -p, then auto-selected) |
+| Workspace pill (v0.7.5) | 📁 selector in the composer accessories (next to model/think): pick which workspace new chats are created in — selection persists (localStorage `hdh-ws-active`, restored on boot, validated against the registry) and stays in sync both ways with sidebar row clicks (click row = filter list + set pill; pill "ทั้งหมด" = clear). ＋ button next to the pill registers a new folder as a workspace straight from the new-chat page (server mkdir -p, then auto-selected) |
 | Settings | Web Settings modal (v0.7: dsh-style **section rail** — ⚙️ Provider / 🤖 Agent / 📦 Models / 🛡️ Advanced; rail = vertical on desktop, horizontal strip <768px; scrollable pane + sticky header/footer; **fixed size 920×800** = min(920, vw−48) × min(800, vh−48), dsh measured 824×800). Live-applied + saved to config.toml |
 | New chat hero + composer accessories (v0.7) | Empty session → centered composer card (dsh New Session pattern): ⚡ logo + title + hint, pill selectors (model/think) inside the composer (moved out of topbar — dsh InputBar accessory pattern); same textarea node repositions, never remounts; first message → normal chat layout. Bigger composer: card max 860px, input min-height 64px (hero) / 38px (normal), auto-grow cap 240px |
 | Model registry & discovery (v0.7) | `[[models]]` registry in config.toml + Settings UI: add/remove models, **search models from any provider URL** (GET {base}/models → {origin}/v1/models fallback, dsh listing seam), registry-aware select switches provider live; **per-model context_window + max_tokens** overrides (caps inputs on each registry row). **v0.7.9 (dsh per-request credential parity): per-model API separation — each row carries its own base_url + api_key (password inputs, keys stay in config.toml; API responses expose only an `api_key_set` flag, never the key); update-mode edits entries in place; discovery +Add carries the search key. **v0.8.0 (dsh ui-settings-models + inputModalities parity): dsh-style model editor — row badges (🔑 key set/unset, 🖼️ vision), ✎ opens one editor card at a time (name, provider URL, API key with show/hide eye + autocomplete=new-password, context window, max tokens, reads-images checkbox), inline validation (printable-ASCII key, NAME=value refusal); per-model VISION: `input_modalities = "text,image"` makes uploaded images go to the model as image_url data-URL blocks (≤4 imgs, ≤5MB each, wire-only — history stays text); non-vision/unlisted models get an honest note instead |
-| Right sidebar (v0.7) | dsh `ui-sidebar-right` pattern (dsh column measured **351px** — ukh matches): ◨ toggle in topbar (persisted in localStorage) — labeled tabs 📋 Todos (todo/write + progress bar) · 📁 files: **Workspace browser** (drill into project dirs dsh-style, ⬆ up, click = preview in 👁 pane) + uploads/outputs · 👁 **Preview pane** (dsh documentpreview — every file/image/media open renders here, **no pop-ups**: header = icon + filename + **@ insert** + **✕ close**, path line, body = image / **video `<video controls>`** / **audio `<audio controls>`** / text `<pre>` / download link; **remote http(s)/data URLs** supported; `previewFile()` auto-opens the sidebar and switches to this tab; **chat images are clickable** (md-img carries data-path → pane, gold hover ring; tool-card images too) and **inline clips render as `<video controls>`** (md-video, not a broken img); attachment chips, file tree, workspace browser, markdown links all route here; modals now serve skills/memory only) · 📊 context estimate (real provider ctx when auto) · ℹ️ session info + approval audit + compaction; **⛶ Fullscreen** (dsh Fullscreen — covers the viewport, persisted); **drag-resize both columns** (dsh DragHandle port — 6px handles on the sidebar edges, gold on hover/drag: rightbar clamped **300px..min(70% frame, frame−sidebar−400)** (dsh RIGHTBAR_MIN/MAX_RATIO/CENTER_MIN), left sidebar **240..420px**; rAF-throttled live update, widths persisted `ukh-rightbar-w`/`ukh-sidebar-w` + restored on boot (clamped), **dblclick = reset** to 351/250, handle hidden in fullscreen); session-scoped, refreshes on selectSession + turn/end. **Lazy new chat**: no server session until first send/command — list stays free of empty chats |
+| Right sidebar (v0.7) | dsh `ui-sidebar-right` pattern (dsh column measured **351px** — hd matches): ◨ toggle in topbar (persisted in localStorage) — labeled tabs 📋 Todos (todo/write + progress bar) · 📁 files: **Workspace browser** (drill into project dirs dsh-style, ⬆ up, click = preview in 👁 pane) + uploads/outputs · 👁 **Preview pane** (dsh documentpreview — every file/image/media open renders here, **no pop-ups**: header = icon + filename + **@ insert** + **✕ close**, path line, body = image / **video `<video controls>`** / **audio `<audio controls>`** / text `<pre>` / download link; **remote http(s)/data URLs** supported; `previewFile()` auto-opens the sidebar and switches to this tab; **chat images are clickable** (md-img carries data-path → pane, gold hover ring; tool-card images too) and **inline clips render as `<video controls>`** (md-video, not a broken img); attachment chips, file tree, workspace browser, markdown links all route here; modals now serve skills/memory only) · 📊 context estimate (real provider ctx when auto) · ℹ️ session info + approval audit + compaction; **⛶ Fullscreen** (dsh Fullscreen — covers the viewport, persisted); **drag-resize both columns** (dsh DragHandle port — 6px handles on the sidebar edges, gold on hover/drag: rightbar clamped **300px..min(70% frame, frame−sidebar−400)** (dsh RIGHTBAR_MIN/MAX_RATIO/CENTER_MIN), left sidebar **240..420px**; rAF-throttled live update, widths persisted `hdh-rightbar-w`/`hdh-sidebar-w` + restored on boot (clamped), **dblclick = reset** to 351/250, handle hidden in fullscreen); session-scoped, refreshes on selectSession + turn/end. **Lazy new chat**: no server session until first send/command — list stays free of empty chats |
 | Chat window (v0.7) | dsh mainPanel pattern: main column = windowed surface (8px margin, 12px radius, panel bg, border); topbar shows the **session title** (not the raw id) like dsh's window header; composer = dsh composerSeat card |
-| SDK surface | `ukh sdk` — JSON-RPC 2.0 over stdio (protocolized runtime for editors/orchestrators) |
-| `ukh doctor` (v0.7, rea port) | Typed health check — config / provider `/health` (reports the REAL `max_context`) / model-in-listing / capacity resolution (auto vs explicit) / sessions / plugins+tools / webui; classifications healthy·config_drift·missing_dependency·runtime_failure; exit 1 on failures |
+| SDK surface | `hd sdk` — JSON-RPC 2.0 over stdio (protocolized runtime for editors/orchestrators) |
+| `hd doctor` (v0.7, rea port) | Typed health check — config / provider `/health` (reports the REAL `max_context`) / model-in-listing / capacity resolution (auto vs explicit) / sessions / plugins+tools / webui; classifications healthy·config_drift·missing_dependency·runtime_failure; exit 1 on failures |
 | Context protection | tool output > limit → truncated + offloaded to `sessions/<id>/outputs/` (readable via `read_file`); truncation notice carries a rea-style token window ("showing first ~X of ~Y tokens") |
-| Homes | `--home DIR` or `UKH_HOME` → isolated config/sessions/skills/memory |
+| Homes | `--home DIR` or `HDH_HOME` → isolated config/sessions/skills/memory |
 
 ## Quick start
 
 ```bash
-cd ~/unknow-harness
-./ukh status                 # config + endpoint health check
-./ukh run -q "list the files in ~/unknow-harness"
-./ukh                       # interactive REPL
-./ukh web                   # web UI — currently http://localhost:39090 (config.toml binds 0.0.0.0)
+cd ~/hotdogs-harness
+./hd status                 # config + endpoint health check
+./hd run -q "list the files in ~/hotdogs-harness"
+./hd                       # interactive REPL
+./hd web                   # web UI — currently http://localhost:39090 (config.toml binds 0.0.0.0)
 ```
 
 Point it at any OpenAI-compatible server (edit `config.toml [provider]`,
-or env `UKH_BASE_URL` / `UKH_API_KEY` / `UKH_MODEL`):
+or env `HDH_BASE_URL` / `HDH_API_KEY` / `HDH_MODEL`):
 
 ```bash
-UKH_BASE_URL=http://localhost:8080/v1 UKH_API_KEY=*** UKH_MODEL=<model-id> ./ukh
+HDH_BASE_URL=http://localhost:8080/v1 HDH_API_KEY=*** HDH_MODEL=<model-id> ./hd
 ```
 
 ## CLI (dsh-style usage)
 
 ```
-ukh                              interactive chat (REPL: /new /sessions /resume /rename /skills /exit)
-ukh chat --continue|--resume ID  resume a session
-ukh run -q "..."                 one-shot (tool trace on stderr, answer on stdout)
-ukh headless "..."               one-shot, dsh-headless style (positional query)
-ukh web [--port N] [--no-open]   web UI (Settings modal, session ✎/⑂/🗑)
-ukh sdk                          JSON-RPC 2.0 server over stdio
-ukh sessions list                list sessions
-ukh sessions fork ID [--at SEQ]  copy durable events into a new session
-ukh sessions rename ID "title"   set a session title
-ukh sessions delete ID           delete a session (refuses when busy)
-ukh config dump                  effective config as TOML (+ loaded plugins/tools)
-ukh profiles                     list named profiles
-ukh plugins                      plugins + tools (marks mode-disabled ones)
-ukh skills                       list skills
-ukh status                       config + endpoint health + mode + profile
-ukh --profile NAME ...           run under a named profile
-ukh --mode minimal|creative ...  run under an operating mode
+hd                              interactive chat (REPL: /new /sessions /resume /rename /skills /exit)
+hd chat --continue|--resume ID  resume a session
+hd run -q "..."                 one-shot (tool trace on stderr, answer on stdout)
+hd headless "..."               one-shot, dsh-headless style (positional query)
+hd web [--port N] [--no-open]   web UI (Settings modal, session ✎/⑂/🗑)
+hd sdk                          JSON-RPC 2.0 server over stdio
+hd sessions list                list sessions
+hd sessions fork ID [--at SEQ]  copy durable events into a new session
+hd sessions rename ID "title"   set a session title
+hd sessions delete ID           delete a session (refuses when busy)
+hd config dump                  effective config as TOML (+ loaded plugins/tools)
+hd profiles                     list named profiles
+hd plugins                      plugins + tools (marks mode-disabled ones)
+hd skills                       list skills
+hd status                       config + endpoint health + mode + profile
+hd --profile NAME ...           run under a named profile
+hd --mode minimal|creative ...  run under an operating mode
 ```
 
 ## Profiles & modes
@@ -108,7 +108,7 @@ memory — like dsh's `$DSH_HOME/profiles/<name>`:
 ```bash
 mkdir -p profiles/work
 printf '[agent]\nmode = "creative"\n' > profiles/work/config.toml
-ukh --profile work web --port 39191
+hd --profile work web --port 39191
 ```
 
 Modes change capability + sampling: `standard` (all tools), `minimal` (core
@@ -259,7 +259,7 @@ keep_user_turns = 6
 - **Model picker**: topbar model dropdown lists models live from the provider
   (`GET /api/models` → provider `/v1/models`); switching applies instantly
   (live adapter swap + config.toml save) — dsh-style "Select model".
-- CLI: REPL streams thinking dimmed to stderr (`💭 thinking: …`); `ukh run`
+- CLI: REPL streams thinking dimmed to stderr (`💭 thinking: …`); `hd run`
   prints `💭 model reasoned N chars`.
 
 ## Model registry & discovery (v0.7)
@@ -358,12 +358,12 @@ example.
 ## Sessions
 
 Every conversation is an append-only JSONL log (`sessions/<id>/`). Manage
-from any surface — CLI (`ukh sessions ...`), Web UI (✎/⑂/🗑 on each row),
+from any surface — CLI (`hd sessions ...`), Web UI (✎/⑂/🗑 on each row),
 or API (`POST /api/sessions/<id>/fork|rename|delete`).
 
 ## SDK (JSON-RPC over stdio)
 
-`ukh sdk` is the protocolized-runtime seam for editors and orchestrators:
+`hd sdk` is the protocolized-runtime seam for editors and orchestrators:
 
 ```json
 {"jsonrpc":"2.0","id":1,"method":"initialize"}
@@ -376,7 +376,7 @@ send/cancel/fork`, `tools.list`, `config.get`, `shutdown`.
 
 ## Write a plugin
 
-See `skills/extending-ukh.md` (the agent can load it with `view_skill`).
+See `skills/extending-hd.md` (the agent can load it with `view_skill`).
 Short version: a plugin is a module with `setup(ctx)`; register tools with
 `ctx.tools.register(Tool(...))`, contribute prompt sections with
 `ctx.prompt_sections.append(fn)`, share state with `ctx.register_service`.

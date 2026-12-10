@@ -41,7 +41,7 @@ def serve(ctx):
         params = params or {}
         store = ctx.store
         if method == "initialize":
-            ok(id_, {"name": "unknow-harness", "version": __version__,
+            ok(id_, {"name": "hotdogs-harness", "version": __version__,
                      "model": ctx.config.get("provider", "model"),
                      "tools": ctx.tools.names(),
                      "modes": ["standard", "minimal", "creative"]})

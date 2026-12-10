@@ -204,7 +204,7 @@ def setup(ctx):
 
 def _make_handler(ctx):
     class Handler(BaseHTTPRequestHandler):
-        server_version = f"unknow-harness/{__version__}"
+        server_version = f"hotdogs-harness/{__version__}"
 
         def log_message(self, fmt, *args):
             pass  # quiet
@@ -680,7 +680,7 @@ def _make_handler(ctx):
             if path == "/api/state":
                 p = ctx.config
                 return self._json({
-                    "name": "unknow-harness", "version": __version__,
+                    "name": "hotdogs-harness", "version": __version__,
                     "model": p.get("provider", "model"),
                     "base_url": p.get("provider", "base_url"),
                     "tools": ctx.tools.names(),

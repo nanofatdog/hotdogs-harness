@@ -1,4 +1,4 @@
-"""ukh CLI: profiles, modes, chat, run/headless, web, sdk, sessions, config.
+"""hd CLI: profiles, modes, chat, run/headless, web, sdk, sessions, config.
 
 dsh-style usage:
   hh --profile work web --port 8090     # profile-aware launcher
@@ -65,7 +65,7 @@ def cmd_chat(args):
     if session is None:
         session = store.create()
     profile_note = f"  profile={ctx.config.profile}" if ctx.config.profile else ""
-    print(f"● unknow-harness {__version__}  "
+    print(f"● hotdogs-harness {__version__}  "
           f"model={ctx.config.get('provider', 'model')}  session={session.id}"
           f"{profile_note}")
     print(f"  tools: {', '.join(ctx.tools.names())}")
@@ -325,7 +325,7 @@ def cmd_status(args):
     cfg = ctx.config
     key = cfg.get("provider", "api_key", "") or ""
     masked = (key[:2] + "***") if key else "(none)"
-    print(f"unknow-harness {__version__}")
+    print(f"hotdogs-harness {__version__}")
     print(f"home:      {ctx.home}")
     if cfg.profile:
         print(f"profile:   {cfg.profile}")
@@ -452,8 +452,8 @@ def _doctor_report(results):
 
 def main(argv=None):
     p = argparse.ArgumentParser(
-        prog="ukh",
-        description="unknow-harness — your own agent harness: "
+        prog="hd",
+        description="hotdogs-harness — your own agent harness: "
                     "plugins, tools, sessions, web UI, profiles, modes",
     )
     p.add_argument("--home", help="harness home dir (default: the repo dir)")
@@ -464,7 +464,7 @@ def main(argv=None):
     p.add_argument("--base-url", help="override provider base_url")
     p.add_argument("--api-key", help="override provider api key")
     p.add_argument("--workdir", help="working directory for tools")
-    p.add_argument("--quiet", action="store_true", help="suppress [ukh] logs")
+    p.add_argument("--quiet", action="store_true", help="suppress [hd] logs")
     sub = p.add_subparsers(dest="cmd")
     chat = sub.add_parser("chat", help="interactive chat (default)")
     chat.add_argument("--continue", dest="continue", action="store_true",
