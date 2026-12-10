@@ -59,7 +59,7 @@ curl -fsSL https://raw.githubusercontent.com/nanofatdog/hotdogs-harness/main/.in
 git clone https://github.com/nanofatdog/hotdogs-harness.git ~/hotdogs-harness
 cd ~/hotdogs-harness
 cp config.example.toml config.toml    # then edit [provider]
-./hd web
+./run.sh                              # start the web UI (LAN-ready)
 ```
 
 Requirements: **Python 3.11+** (for stdlib `tomllib`). That is the whole
@@ -77,7 +77,10 @@ dependency list.
    ```
 
    or via environment: `HDH_BASE_URL` / `HDH_API_KEY` / `HDH_MODEL`.
-2. `./hd web` → open http://127.0.0.1:3090 (port = `[web] port` in config).
+2. `./run.sh` (or `./hd web`) → open http://127.0.0.1:3090. The web UI binds
+   `0.0.0.0` by default, so anyone on your LAN can open
+   http://<your-ip>:3090 too (port = `[web] port`; set `host = "127.0.0.1"`
+   in config.toml for local-only).
 3. Try it: `./hd run -q "hello"` · `./hd` for the interactive REPL ·
    `./hd doctor` for a health check.
 

@@ -64,9 +64,10 @@ cat <<EOF
   next steps:
     1. edit $DEST/config.toml  ->  [provider] base_url / model / api_key
        (or export HDH_BASE_URL / HDH_API_KEY / HDH_MODEL)
-    2. $DEST/hd web            ->  web UI (port = [web] port in config.toml, default 3090)
-       $DEST/hd run -q "hello" ->  one-shot
-       $DEST/hd                ->  interactive REPL
+    2. $DEST/run.sh            ->  web UI (binds 0.0.0.0 = LAN access,
+                                    port = [web] port in config.toml, default 3090)
+       $DEST/run.sh run -q "hello" ->  one-shot
+       $DEST/run.sh              ->  (no args = web UI) · $DEST/hd = interactive REPL
 
 EOF
 

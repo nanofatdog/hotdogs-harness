@@ -36,7 +36,7 @@ keep_user_turns = 6        # recent user turns kept verbatim
 threshold_percent = 0      # 0 = auto: 0.75 (<512K window) / 0.50 (>=512K)
 
 [web]
-host = "127.0.0.1"         # 0.0.0.0 to expose on the LAN
+host = "0.0.0.0"           # LAN access out of the box — set 127.0.0.1 for local-only
 port = 3090
 
 # Optional model registry (Settings UI manages these live):
