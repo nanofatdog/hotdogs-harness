@@ -52,7 +52,9 @@ for arg in "$@"; do
   esac
 done
 if [ -z "$HOST_CHOICE" ]; then
-  if [ -c /dev/tty ]; then
+  # interactive prompt ONLY when a controlling terminal is actually writable
+  # (curl|bash from a pipe has no tty -> safe local-only default)
+  if { printf '' > /dev/tty; } 2>/dev/null; then
     printf '\033[1;33m[hd]\033[0m Bind web UI to LAN (0.0.0.0 — anyone on your network) or local-only (127.0.0.1)? [local/LAN] ' > /dev/tty
     read -r ans < /dev/tty || ans=""
     case "$ans" in
@@ -60,7 +62,7 @@ if [ -z "$HOST_CHOICE" ]; then
       *) HOST_CHOICE="127.0.0.1" ;;
     esac
   else
-    HOST_CHOICE="127.0.0.1"   # non-interactive (curl|bash): safe local-only default
+    HOST_CHOICE="127.0.0.1"   # non-interactive: safe local-only default
   fi
 fi
 
