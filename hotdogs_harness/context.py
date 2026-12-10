@@ -1,6 +1,6 @@
 """The plugin context: services, events, tools, sessions, plugins.
 
-hh's answer to dsh's Cordis context — one shared object every plugin mounts
+hd's answer to dsh's Cordis context — one shared object every plugin mounts
 onto. A plugin is just a module with a setup(ctx) function.
 """
 import importlib

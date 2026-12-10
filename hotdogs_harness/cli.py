@@ -1,12 +1,12 @@
 """hd CLI: profiles, modes, chat, run/headless, web, sdk, sessions, config.
 
 dsh-style usage:
-  hh --profile work web --port 8090     # profile-aware launcher
-  hh --mode minimal run -q "..."        # operating mode override
-  hh headless "what changed?"           # one-shot (dsh headless style)
-  hh sdk                                # JSON-RPC 2.0 over stdio
-  hh sessions list|fork|rename|delete   # session management
-  hh config dump                        # effective config as TOML
+  hd --profile work web --port 8090     # profile-aware launcher
+  hd --mode minimal run -q "..."        # operating mode override
+  hd headless "what changed?"           # one-shot (dsh headless style)
+  hd sdk                                # JSON-RPC 2.0 over stdio
+  hd sessions list|fork|rename|delete   # session management
+  hd config dump                        # effective config as TOML
 """
 import argparse
 import json
@@ -427,7 +427,7 @@ def cmd_doctor(args):
         add("runtime_failure", "plugins", str(e))
     # 7. web server (informational — not a scope check)
     try:
-        port = int(cfg.get("web", "port", 39090))
+        port = int(cfg.get("web", "port", 3090))
         s = socket.socket(); s.settimeout(1)
         up = s.connect_ex(("127.0.0.1", port)) == 0
         s.close()

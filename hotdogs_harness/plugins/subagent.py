@@ -1,6 +1,6 @@
 """Subagent plugin: named child agents with a durable catalog (dsh-style).
 
-dsh concepts adopted (simplified for hh):
+dsh concepts adopted (simplified for hd):
 - the root session is "lead"; children get model-facing names (auto agent-N
   or an explicit lowercase/digits/hyphens name)
 - each child is its own session log + meta (name/parent/depth/label/status)

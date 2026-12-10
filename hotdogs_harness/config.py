@@ -66,7 +66,7 @@ DEFAULTS = {
         "think_level": "auto",     # auto | low | medium | high (reasoning_effort)
         "context_window": 0,       # 0 = auto; token-based compaction trigger + context meter
         "max_tokens": 0,           # 0 = provider default; sent as max_tokens when > 0
-        "workdir": None,           # None = the directory hh was launched from
+        "workdir": None,           # None = the directory hd was launched from
         "language": "",            # "" = auto (match user) | English | Thai | Chinese (strict, no mixing)
         "instructions_max_chars": 12000,  # AGENTS.md per-file budget
         "ask_timeout": 1800,        # ask_user_question wait (s); 0 = wait forever

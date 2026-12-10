@@ -238,7 +238,7 @@ Health-check on request. Scan with `terminal` python3 or `search_files`:
     with file paths and suggested actions; append `## [YYYY-MM-DD] lint | N issues found`
     to log.md.
 
-## Searching (hh tools)
+## Searching (hd tools)
 
 ```bash
 # content search
@@ -287,7 +287,7 @@ desktop reads elsewhere.
 - **Handle contradictions explicitly** — note both claims with dates, mark frontmatter,
   flag for user review. Don't silently overwrite.
 
-## Relationship to hh memory
+## Relationship to hd memory
 
 The wiki is the deep KB; the `memory` tool (MEMORY.md/USER.md) is the small always-injected
 store. Keep only pointers/high-signal facts in memory ("Wiki lives at ~/wiki, domain X");

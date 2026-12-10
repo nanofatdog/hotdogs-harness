@@ -1,7 +1,7 @@
 """SDK surface: JSON-RPC 2.0 over stdio (dsh-sdk / Codex App Server idea).
 
 Protocolizing the harness: one core loop, driveable by editors, orchestrators
-and other agents. Run with: hh sdk
+and other agents. Run with: hd sdk
 
 Request:  {"jsonrpc":"2.0","id":1,"method":"session.send","params":{...}}
 Response: {"jsonrpc":"2.0","id":1,"result":{...}}  or {"error":{"code","message"}}

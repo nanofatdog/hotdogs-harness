@@ -516,7 +516,7 @@ dsh model-row capacity fields ported (`contextWindow` + `maxTokens` per model):
 ## Right sidebar + lazy new chat (v0.7)
 
 - **Right sidebar (dsh `ui-sidebar-right` pattern)**: `◨` toggle in the topbar; open/tab state
-  persisted in localStorage (`hh-rightbar`, `hh-rightbar-tab`). Four session-scoped tabs — all
+  persisted in localStorage (`hdh-rightbar`, `hdh-rightbar-tab`). Four session-scoped tabs — all
   client-side reads of the session log (no new endpoints):
   - 📋 **Todos** — last `todo/write` event (whole-list replacement), ✅/🔄/⬜ marks + progress bar.
   - 📁 **Files** — `uploads/<sid>` + `sessions/<sid>/outputs` via `/api/files?dir=`; click = preview.

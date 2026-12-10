@@ -3,7 +3,7 @@
 The model calls ask_user_question with one or more questions; the tool emits a
 durable ask/pending event (SSE -> the web UI renders an answer card), blocks
 until the user answers via POST /api/sessions/<id>/answer, and returns the
-answers as an ordinary tool result. Mirrors hh's approval seam (store
+answers as an ordinary tool result. Mirrors hd's approval seam (store
 registry + threading.Event). Headless runs (no web subscriber) get an error
 string back so the agent can proceed instead of hanging.
 """

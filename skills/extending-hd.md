@@ -1,6 +1,6 @@
 ---
 name: extending-hd
-description: How to extend hotdogs-harness — write plugins, tools, skills, and config. Load this before modifying hh itself.
+description: How to extend hotdogs-harness — write plugins, tools, skills, and config. Load this before modifying hd itself.
 ---
 
 # Extending hotdogs-harness
@@ -13,7 +13,7 @@ description: How to extend hotdogs-harness — write plugins, tools, skills, and
 - `sessions/<id>/log.jsonl` — append-only session logs (source of truth)
 
 ## Architecture (everything is a plugin)
-A running hh is a `Context` that plugins mount onto:
+A running hd is a `Context` that plugins mount onto:
 - `ctx.tools` — tool registry: `Tool(name, description, parameters, func, readonly)`
 - `ctx.prompt_sections` — callables appending system-prompt sections
 - `ctx.register_service(name, obj)` / `ctx.service(name)` — shared services
