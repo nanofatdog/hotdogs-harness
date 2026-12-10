@@ -91,10 +91,10 @@ cat <<EOF
   next steps:
     1. edit $DEST/config.toml  ->  [provider] base_url / model / api_key
        (or export HDH_BASE_URL / HDH_API_KEY / HDH_MODEL)
-    2. $DEST/run.sh            ->  web UI (binds 0.0.0.0 = LAN access,
-                                    port = [web] port in config.toml, default 3090)
+    2. $DEST/run.sh            ->  web UI (bind: $HOST_CHOICE, port = [web] port in config.toml)
        $DEST/run.sh run -q "hello" ->  one-shot
        $DEST/run.sh              ->  (no args = web UI) · $DEST/hd = interactive REPL
+       optional: set [web] password in config.toml (or HDH_WEB_PASSWORD) for a login page
 
 EOF
 
